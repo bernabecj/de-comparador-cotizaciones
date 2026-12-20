@@ -30,7 +30,7 @@ Todas las tablas se particionan por solicitud: `data/lake/<capa>/solicitud=<id>/
 |---|---|---|
 | Bronze | `documentos/` | Copia original de cada archivo, sin modificar |
 | | `documentos.parquet` | `archivo`, `sha256`, `recibido_en` |
-| | `lineas.parquet` | `archivo`, `linea`, `texto`: la base para verificar citas |
+| | `lineas.parquet` | `archivo`, `pagina` (nula en `.txt`), `linea`, `texto`, `sospechosa`: la base para verificar citas |
 | Silver | `campos.parquet` | Un `Campo` por fila, con origen y estado |
 | | `ofertas.parquet` | Una fila por oferta: deduplicada (R01), moneda en USD (R04) |
 | Gold | `comparacion.parquet` / `.csv` | Veredicto y observaciones por oferta |
@@ -48,7 +48,7 @@ Cada fila de `campos` es un `Campo`:
 {
   "oferta": "B", "campo": "potencia", "valor": 1500, "unidad": "kVA", "regimen": "PRP",
   "estado": "extraido", "metodo": "regla:potencia_v1",
-  "origen": { "archivo": "cotizacion_B.txt", "linea": 7, "texto": "Potencia: 1.500 kVA PRP" }
+  "origen": { "archivo": "cotizacion_B.pdf", "pagina": 1, "linea": 6, "texto": "Potencia nominal: 1.500 kVA (Prime / PRP)" }
 }
 ```
 
@@ -63,7 +63,7 @@ Great Expectations en modo efímero, con suites en código. Valida que los datos
 | Bronze → Silver: `campos_extraidos` | Todo campo `extraido` tiene origen y cita verificada; todo `no_indicado` tiene valor nulo; (`oferta`, `campo`) único |
 | Silver → Gold: `ofertas` | Oferta, hash y combinación de datos únicos; unidad, régimen y moneda en su dominio; precio > 0; rangos de cordura (potencia 10–20.000) |
 
-`scripts/romper_muestras.py` corre el flujo sobre una copia corrupta (unidad desconocida, número mal leído, cita falsa, garantía inventada, sin deduplicar). Cada caso debe detener la promoción, y tiene su prueba.
+Las pruebas corren el flujo sobre copias corruptas en una carpeta temporal (unidad desconocida, número mal leído, cita falsa, garantía inventada, sin deduplicar). Cada caso debe detener la promoción.
 
 ## Reglas
 

@@ -7,7 +7,8 @@
 | Almacenamiento | Medallón local en `data/lake/`, Parquet (`pyarrow`) |
 | Modelos | Pydantic v2 |
 | Calidad | Great Expectations (GX Core 1.x), modo efímero |
-| Extracción | Regex; `pdfplumber` opcional |
+| Lectura | `.txt` directo; PDF con `pdfplumber` (texto seleccionable) |
+| Extracción | Regex |
 | IA opcional | Claude (`anthropic` SDK, `claude-opus-5-5`), salida estructurada |
 | Caché | JSON en `.cache/`, clave = hash + versión + modelo |
 | Reportes | Jinja2 → Markdown y HTML |

@@ -1,0 +1,7 @@
+solicitud: caso-generador
+requisito:
+  potencia_min: 1200
+  unidad: kW
+  regimen: COP
+tipo_cambio:
+  EUR: 1.10   # USD por 1 EUR, dado por el enunciado

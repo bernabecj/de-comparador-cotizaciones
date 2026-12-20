@@ -1,0 +1,7 @@
+{
+  "_proposito": "Respuesta correcta: la garantía no aparece en el documento.",
+  "documento": "cotizacion_B.pdf",
+  "campos": [
+    { "campo": "garantia_meses", "valor": null, "estado": "no_indicado", "cita": null }
+  ]
+}

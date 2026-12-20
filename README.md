@@ -43,6 +43,7 @@ Se necesita un generador de **al menos 1.200 kW COP**. Tipo de cambio: **1 EUR =
 - **Python puro, no PySpark:** el volumen es de pocos KB. [Por qué](docs/STACK.md#por-qué-python-puro-y-no-pyspark)
 - **Puertas de calidad con Great Expectations** entre capas: si fallan, no hay reporte. [Detalle](docs/ARQUITECTURA.md#puerta-de-calidad)
 - **Sin orquestador en el prototipo;** en producción, Step Functions. [AWS](docs/PRODUCCION.md)
+- **Entrada mixta:** A y A2 en `.txt`, B y C en PDF con texto seleccionable. Los PDF escaneados quedan fuera de alcance.
 - 1.200 kW exactos cumplen. La entrega se anota, no descalifica: no hay plazo máximo.
 
 ---
@@ -80,8 +81,7 @@ Lee `data/cotizaciones/`, escribe las capas en `data/lake/` e imprime el veredic
 |---|---|
 | `python -m comparador --modo simulado` | El camino de IA con respuestas grabadas: rechaza una cita inventada |
 | `python -m comparador --modo ia` | Claude real para campos faltantes (requiere `ANTHROPIC_API_KEY`) |
-| `python scripts/romper_muestras.py --todos` | La puerta de calidad detiene datos corruptos |
-| `pytest` | Todas las pruebas, incluido el resultado esperado |
+| `pytest` | Todas las pruebas: resultado esperado y simulacros de la puerta de calidad |
 
 Si la puerta de calidad falla, gold no se escribe, el detalle queda en `data/lake/calidad/` y el proceso termina con código 1.
 
@@ -96,9 +96,8 @@ comparador/
 ├── calidad/           suites de Great Expectations
 ├── reporte.py         CSV, Markdown, HTML
 └── borradores.py      correos .eml sin enviar
-data/cotizaciones/     A, A2, B, C
+data/cotizaciones/     A y A2 en .txt, B y C en PDF
 data/lake/             gitignored: bronze, silver, gold, calidad
-scripts/               romper_muestras.py
 tests/                 fixtures de IA y cotización con inyección
 docs/                  documentación y demo
 ```

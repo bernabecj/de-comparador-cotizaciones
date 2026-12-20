@@ -1,0 +1,12 @@
+{
+  "_proposito": "Alucinación: la cita no existe en el documento. R03 debe descartarla (no_verificado).",
+  "documento": "cotizacion_C.pdf",
+  "campos": [
+    {
+      "campo": "garantia_meses",
+      "valor": 24,
+      "estado": "extraido",
+      "cita": { "pagina": 1, "linea": 11, "texto": "Garantía: 24 meses" }
+    }
+  ]
+}
