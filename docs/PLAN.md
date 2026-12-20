@@ -10,7 +10,7 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 | 3 | Extracción con IA | Hecho |
 | 4 | Consolidación de ofertas y puerta de calidad | Hecho |
 | 5 | Gold: comparación y recomendación | Hecho |
-| 6 | Reportes y borradores | Pendiente |
+| 6 | Reportes y borradores | Hecho |
 | 7 | Cierre y demo | Pendiente |
 
 ---
@@ -85,10 +85,10 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 **Entregables:** reporte Markdown y HTML (Jinja2), borradores `.eml`.
 
 **Verificación:**
-- [ ] El reporte muestra la recomendación, el motivo de cada veredicto y lo que falta para decidir
-- [ ] Un texto con `<script>` en una cotización aparece escapado en el HTML
-- [ ] Solo hay dos borradores: a B (potencia en kW COP y garantía) y a C (garantía), ambos con `X-Estado: BORRADOR - NO ENVIADO`
-- [ ] El código no importa ninguna librería de envío de correo
+- [x] El reporte muestra la recomendación, el motivo de cada veredicto y lo que falta para decidir
+- [x] Un texto con `<script>` en una cotización aparece escapado en el HTML
+- [x] Solo hay dos borradores: a B (potencia en kW COP y garantía) y a C (garantía), ambos con `X-Estado: BORRADOR - NO ENVIADO`
+- [x] El código no importa ninguna librería de envío de correo
 
 ## 7. Cierre y demo
 

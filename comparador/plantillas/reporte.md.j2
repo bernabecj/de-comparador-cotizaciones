@@ -1,0 +1,50 @@
+# Comparación de cotizaciones: {{ solicitud }}
+
+Requisito: potencia {{ requisito }}. Tipo de cambio: {{ tipo_cambio | join(", ") }}.
+
+## Recomendación
+
+{% if recomendada %}
+**Recomendada: {{ recomendada.oferta }}** · {{ recomendada.precio }} · la más barata entre las que cumplen y están completas
+{% else %}
+**Sin recomendación:** ninguna oferta cumple y está completa.
+{% endif %}
+
+> Es una propuesta. La decisión de compra y el envío de las consultas los hace una persona.
+
+## Comparación
+
+| Oferta | Veredicto | Potencia | Precio | Plazo | Garantía | Motivo |
+|---|---|---|---|---|---|---|
+{% for f in filas %}
+| {{ f.oferta }} | {{ f.veredicto }} | {{ f.potencia }} | {{ f.precio }} | {{ f.plazo }} | {{ f.garantia }} | {{ f.motivo }} |
+{% endfor %}
+
+## Lo que falta para decidir
+
+{% for f in pendientes %}
+{% if f.consultas %}
+- **{{ f.oferta }}**: consultar {{ f.consultas | join(", ") }} (borrador en `borradores/consulta_{{ f.oferta }}.eml`)
+{% endif %}
+{% for o in f.observaciones %}
+- **{{ f.oferta }}**: {{ o }} (observación, no descalifica)
+{% endfor %}
+{% else %}
+- Nada: todas las ofertas vigentes están completas.
+{% endfor %}
+
+## Evidencia
+
+| Oferta | Campo | Valor | Estado | Cita | Texto | Método |
+|---|---|---|---|---|---|---|
+{% for e in evidencia %}
+| {{ e.oferta }} | {{ e.campo }} | {{ e.valor }} | {{ e.estado }} | {{ e.cita or "—" }} | {{ e.texto or "—" }} | {{ e.metodo }} |
+{% endfor %}
+
+## Calidad y decisiones
+
+Puerta de calidad (suite `{{ calidad.suite }}`): {{ "OK" if calidad.exito else "FALLA" }}, {{ calidad.estadisticas.successful_expectations }}/{{ calidad.estadisticas.evaluated_expectations }} expectativas sobre {{ calidad.ofertas_validadas }} ofertas vigentes.
+
+{% for d in decisiones %}
+- `{{ d.regla }}` {{ d.motivo }}
+{% endfor %}

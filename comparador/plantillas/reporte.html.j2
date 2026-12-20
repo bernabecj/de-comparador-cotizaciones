@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Comparación de cotizaciones: {{ solicitud }}</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+  h1 { font-size: 1.6rem; } h2 { margin-top: 2rem; border-bottom: 1px solid #d9e2ec; padding-bottom: .3rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border: 1px solid #d9e2ec; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+  th { background: #f0f4f8; }
+  .recomendacion { background: #e3f9e5; border-left: 4px solid #31a354; padding: .8rem 1rem; }
+  .aviso { color: #52606d; font-size: .9rem; }
+  .cumple { color: #207227; } .cumple_incompleta { color: #8d6e00; }
+  .no_evaluable, .no_cumple { color: #b42318; } .excluida { color: #7b8794; }
+  code { background: #f0f4f8; padding: 0 .2rem; }
+</style>
+</head>
+<body>
+<h1>Comparación de cotizaciones: {{ solicitud }}</h1>
+<p>Requisito: potencia {{ requisito }}. Tipo de cambio: {{ tipo_cambio | join(", ") }}.</p>
+
+<h2>Recomendación</h2>
+{% if recomendada %}
+<p class="recomendacion"><strong>Recomendada: {{ recomendada.oferta }}</strong> · {{ recomendada.precio }} · la más barata entre las que cumplen y están completas</p>
+{% else %}
+<p class="recomendacion"><strong>Sin recomendación:</strong> ninguna oferta cumple y está completa.</p>
+{% endif %}
+<p class="aviso">Es una propuesta. La decisión de compra y el envío de las consultas los hace una persona.</p>
+
+<h2>Comparación</h2>
+<table>
+<tr><th>Oferta</th><th>Veredicto</th><th>Potencia</th><th>Precio</th><th>Plazo</th><th>Garantía</th><th>Motivo</th></tr>
+{% for f in filas %}
+<tr>
+  <td>{{ f.oferta }}</td><td class="{{ f.estado }}">{{ f.veredicto }}</td>
+  <td>{{ f.potencia }}</td><td>{{ f.precio }}</td><td>{{ f.plazo }}</td><td>{{ f.garantia }}</td><td>{{ f.motivo }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>Lo que falta para decidir</h2>
+<ul>
+{% for f in pendientes %}
+{% if f.consultas %}
+  <li><strong>{{ f.oferta }}</strong>: consultar {{ f.consultas | join(", ") }} (borrador en <code>borradores/consulta_{{ f.oferta }}.eml</code>)</li>
+{% endif %}
+{% for o in f.observaciones %}
+  <li><strong>{{ f.oferta }}</strong>: {{ o }} (observación, no descalifica)</li>
+{% endfor %}
+{% else %}
+  <li>Nada: todas las ofertas vigentes están completas.</li>
+{% endfor %}
+</ul>
+
+<h2>Evidencia</h2>
+<table>
+<tr><th>Oferta</th><th>Campo</th><th>Valor</th><th>Estado</th><th>Cita</th><th>Texto</th><th>Método</th></tr>
+{% for e in evidencia %}
+<tr><td>{{ e.oferta }}</td><td>{{ e.campo }}</td><td>{{ e.valor }}</td><td>{{ e.estado }}</td><td>{{ e.cita or "—" }}</td><td>{{ e.texto or "—" }}</td><td><code>{{ e.metodo }}</code></td></tr>
+{% endfor %}
+</table>
+
+<h2>Calidad y decisiones</h2>
+<p>Puerta de calidad (suite <code>{{ calidad.suite }}</code>): {{ "OK" if calidad.exito else "FALLA" }}, {{ calidad.estadisticas.successful_expectations }}/{{ calidad.estadisticas.evaluated_expectations }} expectativas sobre {{ calidad.ofertas_validadas }} ofertas vigentes.</p>
+<ul>
+{% for d in decisiones %}
+  <li><code>{{ d.regla }}</code> {{ d.motivo }}</li>
+{% endfor %}
+</ul>
+</body>
+</html>

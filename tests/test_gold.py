@@ -1,7 +1,6 @@
 import shutil
 
 import pandas as pd
-import pytest
 
 from comparador.__main__ import main
 
@@ -12,14 +11,6 @@ def _leer(lake):
     comparacion = pd.read_parquet(lake / GOLD / "comparacion.parquet").set_index("oferta")
     decisiones = (lake / GOLD / "decisiones.jsonl").read_text(encoding="utf-8")
     return comparacion, decisiones
-
-
-@pytest.fixture(scope="module")
-def lake(tmp_path_factory):
-    """El caso completo se corre una vez por módulo (GX tarda unos segundos)."""
-    lake = tmp_path_factory.mktemp("lake")
-    assert main(["--lake", str(lake)]) == 0
-    return lake
 
 
 def test_extremo_a_extremo(lake):

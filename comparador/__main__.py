@@ -11,12 +11,14 @@ import pandas as pd
 from pydantic import ValidationError
 
 from comparador import __version__
+from comparador.borradores import escribir_borradores
 from comparador.bronze import BronzeInmutable, FormatoNoSoportado, escribir_bronze
 from comparador.calidad.puerta import validar_ofertas
 from comparador.extraccion.ia import ErrorIA, ExtractorClaude, ExtractorSimulado, completar_con_ia
 from comparador.extraccion.reglas import extraer_bronze
 from comparador.gold import escribir_gold
 from comparador.modelos import Solicitud
+from comparador.reporte import escribir_reporte
 from comparador.silver import (
     MonedaSinTipoCambio,
     consolidar_ofertas,
@@ -127,6 +129,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"gold: recomendada {recomendadas[0] if recomendadas else 'ninguna'} · {veredictos}")
     print(f"gold: {len(gold.decisiones)} decisiones en {gold.ruta}")
+
+    reporte = escribir_reporte(args.lake, solicitud)
+    borradores = escribir_borradores(args.lake, solicitud)
+    print(f"reporte: {reporte} (y .md)")
+    destinatarios = ", ".join(r.stem.removeprefix("consulta_") for r in borradores)
+    print(
+        f"borradores: {len(borradores)} ({destinatarios}), no enviados, "
+        f"en {reporte.parent / 'borradores'}"
+    )
     return 0
 
 
