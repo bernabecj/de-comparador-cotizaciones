@@ -4,11 +4,11 @@ Prototipo que lee cotizaciones de proveedores de generadores eléctricos, extrae
 
 > **Estado: diseño.** Este README y los documentos de `docs/` fijan el alcance, las reglas, el stack y las decisiones de seguridad, errores y costos. El código, las pruebas y la demo se construyen sobre lo que está escrito ahí.
 
-| Documento | Contenido |
-|---|---|
+| Documento                                    | Contenido                                                            |
+| -------------------------------------------- | -------------------------------------------------------------------- |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Flujo por etapas, modelo de datos, reglas R01–R10, salidas y pruebas |
-| [docs/STACK.md](docs/STACK.md) | Herramientas elegidas y por qué |
-| [docs/DECISIONES.md](docs/DECISIONES.md) | Seguridad, manejo de errores y costos |
+| [docs/STACK.md](docs/STACK.md)               | Herramientas elegidas y por qué                                      |
+| [docs/DECISIONES.md](docs/DECISIONES.md)     | Seguridad, manejo de errores y costos                                |
 
 ---
 
@@ -16,12 +16,12 @@ Prototipo que lee cotizaciones de proveedores de generadores eléctricos, extrae
 
 Una empresa necesita comprar un generador de **al menos 1.200 kW COP**. Llegaron cuatro cotizaciones:
 
-| Oferta | Potencia | Precio | Entrega | Garantía |
-|---|---|---|---|---|
-| A | 1.200 kW COP | USD 185.000 | 21 días | 12 meses |
-| B | 1.500 kVA PRP | USD 160.000 | 14 días | No indicada |
-| C | 1.250 kW COP | EUR 170.000 | 35 días | No indicada |
-| A2 | Copia exacta de A | | | |
+| Oferta | Potencia          | Precio      | Entrega | Garantía    |
+| ------ | ----------------- | ----------- | ------- | ----------- |
+| A      | 1.200 kW COP      | USD 185.000 | 21 días | 12 meses    |
+| B      | 1.500 kVA PRP     | USD 160.000 | 14 días | No indicada |
+| C      | 1.250 kW COP      | EUR 170.000 | 35 días | No indicada |
+| A2     | Copia exacta de A |             |         |             |
 
 Tipo de cambio dado: **1 EUR = 1,10 USD**.
 
@@ -38,12 +38,12 @@ La consecuencia es que **B no se puede evaluar**, aunque sea la más barata. Un 
 
 Esto es lo que el prototipo tiene que concluir. Si no llega a esto, algo está mal, y las pruebas de extremo a extremo lo verifican.
 
-| Oferta | Veredicto | Motivo |
-|---|---|---|
-| **A** | Cumple | 1.200 kW COP, única oferta completa. USD 185.000 |
-| **A2** | Excluida | Duplicado exacto de A; no cuenta como oferta |
-| **B** | No evaluable | 1.500 kVA PRP no prueba 1.200 kW COP; falta garantía |
-| **C** | Cumple en potencia, incompleta | 1.250 kW COP; USD 187.000 tras el cambio; falta garantía; entrega más lenta |
+| Oferta | Veredicto                      | Motivo                                                                      |
+| ------ | ------------------------------ | --------------------------------------------------------------------------- |
+| **A**  | Cumple                         | 1.200 kW COP, única oferta completa. USD 185.000                            |
+| **A2** | Excluida                       | Duplicado exacto de A; no cuenta como oferta                                |
+| **B**  | No evaluable                   | 1.500 kVA PRP no prueba 1.200 kW COP; falta garantía                        |
+| **C**  | Cumple en potencia, incompleta | 1.250 kW COP; USD 187.000 tras el cambio; falta garantía; entrega más lenta |
 
 **Recomendación:** A, como la única oferta que cumple y está completa. C queda como alternativa si confirma garantía (cuesta USD 2.000 más y tarda 14 días más). B solo puede entrar si demuestra su potencia en kW COP.
 
@@ -82,11 +82,11 @@ python -m comparador --modo ia                         # IA real para campos fal
 python -m comparador --entrada otra/carpeta --salida /tmp/out --tipo-cambio EUR=1.10
 ```
 
-| `--modo` | Qué hace | Necesita clave |
-|---|---|---|
-| `reglas` (por defecto) | Solo expresiones regulares | No |
-| `simulado` | Reglas + extractor de IA con respuestas grabadas en `tests/fixtures/ia/` | No |
-| `ia` | Reglas + Claude para lo que las reglas no encuentren | Sí |
+| `--modo`               | Qué hace                                                                 | Necesita clave |
+| ---------------------- | ------------------------------------------------------------------------ | -------------- |
+| `reglas` (por defecto) | Solo expresiones regulares                                               | No             |
+| `simulado`             | Reglas + extractor de IA con respuestas grabadas en `tests/fixtures/ia/` | No             |
+| `ia`                   | Reglas + Claude para lo que las reglas no encuentren                     | Sí             |
 
 Para el modo `ia`, la credencial se toma del entorno, nunca del código:
 
@@ -141,16 +141,6 @@ de-comparador-cotizaciones/
 ├── requirements.txt
 └── README.md
 ```
-
----
-
-## Pendiente de definir
-
-| Tema | Estado |
-|---|---|
-| Plazo de entrega del ejercicio | _Por confirmar_ |
-| Stack | Definido en [docs/STACK.md](docs/STACK.md): Python, reglas primero, IA opcional con Claude, modo simulado sin clave |
-| Clave de API | Por defecto el modo `simulado` demuestra el camino de IA sin clave. Con una clave disponible, la demo incluye además una ejecución en modo `ia` |
 
 ## Licencia
 
