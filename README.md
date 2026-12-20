@@ -39,39 +39,65 @@ Se necesita un generador de **al menos 1.200 kW COP**. Tipo de cambio: **1 EUR =
 
 ## Supuestos
 
+- **Arquitectura medallón:** bronze (documentos tal cual), silver (datos extraídos y validados), gold (comparación y reporte). [Detalle](docs/ARQUITECTURA.md#capas)
 - **Python puro, no PySpark:** el volumen es de pocos KB. [Por qué](docs/STACK.md#por-qué-python-puro-y-no-pyspark)
-- **Puerta de calidad con Great Expectations:** si falla, no hay reporte. [Detalle](docs/ARQUITECTURA.md#puerta-de-calidad)
+- **Puertas de calidad con Great Expectations** entre capas: si fallan, no hay reporte. [Detalle](docs/ARQUITECTURA.md#puerta-de-calidad)
 - **Sin orquestador en el prototipo;** en producción, Step Functions. [AWS](docs/PRODUCCION.md)
 - 1.200 kW exactos cumplen. La entrega se anota, no descalifica: no hay plazo máximo.
 
 ---
 
-## Primeros pasos
+## Cómo ejecutarlo
 
-Requiere Python 3.11 o 3.12.
+Requiere Python 3.11 o 3.12. No necesita nube ni clave de API.
+
+**1. Instalar**
 
 ```bash
-poetry install --with dev               # o: pip install -r requirements.txt
-python -m comparador                    # modo reglas: data/cotizaciones → out/
-python -m comparador --modo simulado    # camino de IA con respuestas grabadas, sin red
-python -m comparador --modo ia          # Claude para campos faltantes; requiere ant auth login o ANTHROPIC_API_KEY
-pytest                                  # sin red; incluye el caso de extremo a extremo
-python scripts/romper_muestras.py --todos   # simulacros de la puerta de calidad
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-Código de salida 1 si un documento no se lee o la puerta de calidad falla; el detalle queda en `out/calidad.json`.
+**2. Correr el caso**
+
+```bash
+python -m comparador
+```
+
+Lee `data/cotizaciones/`, escribe las capas en `data/lake/` e imprime el veredicto de cada oferta.
+
+**3. Ver el resultado** en `data/lake/gold/solicitud=caso-generador/`:
+
+| Archivo | Qué es |
+|---|---|
+| `reporte.md` / `reporte.html` | Comparación y recomendación |
+| `decisiones.jsonl` | Por qué se decidió cada cosa |
+| `borradores/` | Consultas a B y C, sin enviar |
+
+**4. Opcional**
+
+| Comando | Qué demuestra |
+|---|---|
+| `python -m comparador --modo simulado` | El camino de IA con respuestas grabadas: rechaza una cita inventada |
+| `python -m comparador --modo ia` | Claude real para campos faltantes (requiere `ANTHROPIC_API_KEY`) |
+| `python scripts/romper_muestras.py --todos` | La puerta de calidad detiene datos corruptos |
+| `pytest` | Todas las pruebas, incluido el resultado esperado |
+
+Si la puerta de calidad falla, gold no se escribe, el detalle queda en `data/lake/calidad/` y el proceso termina con código 1.
 
 ## Estructura
 
 ```
 comparador/
-├── ingesta.py         lectura por línea, hash, PDF opcional
+├── bronze.py          copia inmutable, hash, líneas numeradas
 ├── extraccion/        reglas, IA, simulado, caché, verificación de citas
+├── silver.py          campos y ofertas: R01–R04
+├── gold.py            comparación y recomendación: R05–R10
 ├── calidad/           suites de Great Expectations
-├── reglas.py          R01–R10 y log de decisiones
-├── reporte.py         JSON, CSV, Markdown, HTML
+├── reporte.py         CSV, Markdown, HTML
 └── borradores.py      correos .eml sin enviar
 data/cotizaciones/     A, A2, B, C
+data/lake/             gitignored: bronze, silver, gold, calidad
 scripts/               romper_muestras.py
 tests/                 fixtures de IA y cotización con inyección
 docs/                  documentación y demo

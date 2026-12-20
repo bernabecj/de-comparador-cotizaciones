@@ -1,20 +1,37 @@
 # Producción en AWS
 
-No se construye en el ejercicio. Muestra cómo el prototipo pasaría a uso diario sin reescribir sus etapas. El principio se mantiene: **el sistema prepara la decisión, una persona la toma.**
+No se construye en el ejercicio. Muestra cómo el prototipo pasaría a uso diario con la misma arquitectura medallón y sin reescribir sus etapas. El principio se mantiene: **el sistema prepara la decisión, una persona la toma.**
 
 ## Flujo
 
 ```
-Correo (SES) / carga manual ──► S3 entrada/{solicitud}/  (no confiable, análisis de malware)
-                                   │  cierre de recepción o fecha límite
-                                   ▼
-                    Step Functions: una ejecución por solicitud
-     Ingesta → Extracción (+ Bedrock) → Calidad GE → Reglas → Reporte
-                                   │
-                    Espera de aprobación del comprador
-                                   ▼
-          S3 salidas/  ·  S3 auditoría (Object Lock) → Athena
+Correo (SES) / carga manual
+   │
+   ▼
+S3 bronze/solicitud=<id>/   documentos originales (análisis de malware, Object Lock)
+   │  cierre de recepción o fecha límite (EventBridge)
+   ▼
+Step Functions: una ejecución por solicitud
+   │  Lambda extracción (+ Bedrock) → Puerta GE campos_extraidos
+   ▼
+S3 silver/solicitud=<id>/   campos, ofertas (Parquet)
+   │  Lambda normalización → Puerta GE ofertas   ──► falla: alerta SNS, sin gold
+   ▼
+S3 gold/solicitud=<id>/     comparación, reporte, borradores, decisiones
+   │
+   ▼
+Espera de aprobación del comprador → Athena sobre las tres capas (Glue Data Catalog)
 ```
+
+## Capas en AWS
+
+| Capa | Ubicación | Retención y acceso |
+|---|---|---|
+| Bronze | `s3://…/bronze/` | Inmutable (Object Lock); solo la Lambda de ingesta escribe; nadie la modifica |
+| Silver | `s3://…/silver/` | Regenerable desde bronze; tablas en Glue Data Catalog |
+| Gold | `s3://…/gold/` | Lo que lee el comprador; `decisiones` también con Object Lock |
+
+Con el historial en Athena, gold sirve además para analizar proveedores: plazos, faltantes recurrentes, precios por kW.
 
 ## Servicios
 
@@ -24,7 +41,7 @@ Correo (SES) / carga manual ──► S3 entrada/{solicitud}/  (no confiable, an
 | Orquestación | Step Functions, EventBridge |
 | Etapas | Lambda (imagen de contenedor) |
 | IA | Claude en Amazon Bedrock (sin clave; los datos no salen de la cuenta) |
-| Auditoría | S3 Object Lock + Athena |
+| Catálogo y consulta | Glue Data Catalog + Athena |
 | Aprobación | SNS + API Gateway |
 | Infraestructura y despliegue | Terraform, GitHub Actions con OIDC |
 | Monitoreo | CloudWatch, CloudTrail |
@@ -35,19 +52,19 @@ El flujo se dispara por eventos y espera días a una persona. Step Functions esp
 
 ## Seguridad
 
-- Un rol por etapa; solo la extracción invoca Bedrock. **Ningún rol puede enviar correo.**
+- Un rol por capa: la extracción lee bronze y escribe silver; solo ella invoca Bedrock. **Ningún rol puede enviar correo.**
 - Lambdas sin salida a internet, cifrado con KMS, enlaces prefirmados de vida corta.
 
 ## Operación
 
-- **Métricas:** % de campos por IA, citas no verificadas, fallos de calidad, costo por documento.
+- **Métricas:** % de campos por IA, citas no verificadas, fallos de puerta por capa, costo por documento.
 - **Evaluación continua:** set de cotizaciones reales etiquetadas; si un cambio de prompt, reglas o modelo baja la precisión, no se despliega.
-- **Versionado:** cada decisión registra la versión de reglas, prompt y modelo.
+- **Reprocesamiento:** un cambio de reglas regenera silver y gold desde bronze; cada decisión registra la versión de reglas, prompt y modelo.
 
 ## Fases
 
-1. **Prototipo:** este repositorio.
+1. **Prototipo:** este repositorio, medallón local.
 2. **Piloto:** generadores, con el área de compras; requisitos por solicitud.
 3. **Escala:** catálogo de requisitos por tipo de equipo; envío de consultas solo tras aprobación.
 
-Si el volumen llega a miles de documentos diarios: Glue o Databricks para la extracción, Textract para escaneados.
+Si el volumen llega a miles de documentos diarios: Glue o Databricks para bronze → silver, tablas Iceberg, Textract para escaneados.

@@ -4,6 +4,7 @@
 |---|---|
 | Lenguaje y procesamiento | Python 3.11+, pandas |
 | Dependencias | Poetry + `requirements.txt` exportado |
+| Almacenamiento | Medallón local en `data/lake/`, Parquet (`pyarrow`) |
 | Modelos | Pydantic v2 |
 | Calidad | Great Expectations (GX Core 1.x), modo efímero |
 | Extracción | Regex; `pdfplumber` opcional |
@@ -18,6 +19,10 @@
 ## ¿Por qué Python puro y no PySpark?
 
 Son cuatro documentos de pocos KB. Spark añadiría Java y segundos de arranque sin beneficio. Como las etapas son funciones puras, pasarlas a Glue o Databricks es directo si el volumen crece.
+
+## ¿Por qué medallón en un prototipo tan chico?
+
+No es por volumen sino por trazabilidad: bronze guarda la evidencia sin tocar, silver y gold se regeneran desde ella cuando cambia una regla, y cada promoción pasa por una puerta de calidad. Es la misma estructura que tendría en S3 ([PRODUCCION.md](PRODUCCION.md)).
 
 ## ¿Por qué Great Expectations en modo efímero?
 
