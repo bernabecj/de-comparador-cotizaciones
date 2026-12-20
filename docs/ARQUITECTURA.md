@@ -31,7 +31,7 @@ Todas las tablas se particionan por solicitud: `data/lake/<capa>/solicitud=<id>/
 | | `lineas.parquet` | `archivo`, `pagina` (nula en `.txt`), `linea`, `texto`, `sospechosa`: la base para verificar citas |
 | Silver | `campos.parquet` | Un `Campo` por fila, con origen y estado |
 | | `ofertas.parquet` | Una fila por oferta: datos extraídos, `precio_usd` y `tipo_cambio` (R04), `faltantes` y `duplicada_de` (R01: la copia se marca, no se borra) |
-| Gold | `comparacion.parquet` / `.csv` | Veredicto y observaciones por oferta |
+| Gold | `comparacion.parquet` / `.csv` | Por oferta: `estado`, datos clave, `faltantes`, `observaciones`, `consultas`, `recomendada` y `motivo` |
 | | `reporte.md` / `.html` | Comparación y recomendación |
 | | `borradores/*.eml` | Consultas marcadas como no enviadas |
 | | `decisiones.jsonl` | Log de cada regla aplicada |
@@ -81,7 +81,7 @@ Silver aplica R01–R04; gold aplica R05–R10. Cada regla deja una línea en `d
 | R09 | Gold | La más barata entre las que cumplen y están completas | `Recomendada A` |
 | R10 | Gold | Borrador por oferta con faltantes o no comparable | `Borrador a B: potencia kW COP, garantía` |
 
-Estados de oferta: `cumple`, `cumple_incompleta`, `no_evaluable`, `excluida`. **No evaluable no es lo mismo que no cumple.**
+Estados de oferta: `cumple`, `cumple_incompleta`, `no_evaluable`, `no_cumple`, `excluida`. **No evaluable no es lo mismo que no cumple.**
 
 ## Pruebas
 

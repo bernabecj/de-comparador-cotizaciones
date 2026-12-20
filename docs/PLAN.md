@@ -9,7 +9,7 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 | 2 | Extracción por reglas | Hecho |
 | 3 | Extracción con IA | Hecho |
 | 4 | Consolidación de ofertas y puerta de calidad | Hecho |
-| 5 | Gold: comparación y recomendación | Pendiente |
+| 5 | Gold: comparación y recomendación | Hecho |
 | 6 | Reportes y borradores | Pendiente |
 | 7 | Cierre y demo | Pendiente |
 
@@ -75,10 +75,10 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 **Entregables:** R05–R10, `comparacion.parquet` / `.csv`, `decisiones.jsonl`.
 
 **Verificación:**
-- [ ] Prueba de extremo a extremo: A cumple, A2 excluida, B no evaluable, C cumple incompleta; recomendada A
-- [ ] El log contiene "B no comparable: kVA PRP frente a kW COP" y "A2 excluida por duplicado de A"
-- [ ] La entrega de C aparece como observación, no como incumplimiento
-- [ ] Regenerar silver y gold desde bronze da el mismo resultado
+- [x] Prueba de extremo a extremo: A cumple, A2 excluida, B no evaluable, C cumple incompleta; recomendada A
+- [x] El log contiene "B no comparable: kVA PRP frente a kW COP" y "A2 excluida por duplicado de A"
+- [x] La entrega de C aparece como observación, no como incumplimiento
+- [x] Regenerar silver y gold desde bronze da el mismo resultado
 
 ## 6. Reportes y borradores
 

@@ -15,6 +15,7 @@ from comparador.bronze import BronzeInmutable, FormatoNoSoportado, escribir_bron
 from comparador.calidad.puerta import validar_ofertas
 from comparador.extraccion.ia import ErrorIA, ExtractorClaude, ExtractorSimulado, completar_con_ia
 from comparador.extraccion.reglas import extraer_bronze
+from comparador.gold import escribir_gold
 from comparador.modelos import Solicitud
 from comparador.silver import (
     MonedaSinTipoCambio,
@@ -117,7 +118,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"detalle en {puerta.ruta}; gold no se escribe", file=sys.stderr)
         return 1
     print(f"calidad: suite ofertas OK ({puerta.evaluadas} expectativas)")
-    print("Siguientes etapas aún no implementadas.")
+
+    gold = escribir_gold(args.lake, solicitud)
+    tabla = gold.comparacion
+    recomendadas = tabla.loc[tabla["recomendada"], "oferta"].tolist()
+    veredictos = ", ".join(
+        f"{o} {e.replace('_', ' ')}" for o, e in zip(tabla["oferta"], tabla["estado"])
+    )
+    print(f"gold: recomendada {recomendadas[0] if recomendadas else 'ninguna'} · {veredictos}")
+    print(f"gold: {len(gold.decisiones)} decisiones en {gold.ruta}")
     return 0
 
 
