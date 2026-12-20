@@ -11,7 +11,9 @@ from pydantic import ValidationError
 
 from comparador import __version__
 from comparador.bronze import BronzeInmutable, FormatoNoSoportado, escribir_bronze
+from comparador.extraccion.reglas import extraer_bronze
 from comparador.modelos import Solicitud
+from comparador.silver import escribir_campos
 
 MODOS = ("reglas", "simulado", "ia")
 
@@ -54,14 +56,20 @@ def main(argv: list[str] | None = None) -> int:
     try:
         solicitud = Solicitud.desde_yaml(args.solicitud)
         bronze = escribir_bronze(args.entrada, args.lake, solicitud)
+        campos = escribir_campos(extraer_bronze(bronze.ruta), args.lake, solicitud)
     except (FileNotFoundError, ValidationError, FormatoNoSoportado, BronzeInmutable) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 
+    estados = campos.por_estado
     print(f"solicitud: {solicitud.solicitud} (modo {args.modo})")
     print(
         f"bronze: {bronze.documentos} documentos, {bronze.lineas} líneas, "
         f"{bronze.sospechosas} sospechosas en {bronze.ruta}"
+    )
+    print(
+        f"silver: {campos.total} campos ({estados.get('extraido', 0)} extraídos, "
+        f"{estados.get('no_indicado', 0)} no indicados, {estados.get('ambiguo', 0)} ambiguos)"
     )
     print("Siguientes etapas aún no implementadas.")
     return 0

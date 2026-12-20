@@ -46,13 +46,13 @@ class ResumenBronze:
     ruta: Path
 
 
-def _sin_tildes(texto: str) -> str:
+def sin_tildes(texto: str) -> str:
     descompuesto = unicodedata.normalize("NFKD", texto.lower())
     return "".join(c for c in descompuesto if not unicodedata.combining(c))
 
 
 def es_sospechosa(texto: str) -> bool:
-    return bool(_SOSPECHOSO.search(_sin_tildes(texto)))
+    return bool(_SOSPECHOSO.search(sin_tildes(texto)))
 
 
 def sha256(ruta: Path) -> str:

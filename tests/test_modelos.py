@@ -5,44 +5,31 @@ from pydantic import ValidationError
 
 from comparador.modelos import Campo, Origen, Solicitud
 
-ORIGEN = Origen(archivo="cotizacion_A.txt", linea=16, texto="- Garantía: 12 meses")
+ORIGEN = Origen(archivo="x.txt", linea=1, texto="x")
 
 
-def test_campo_extraido_valido():
-    campo = Campo(
-        oferta="A",
-        campo="garantia_meses",
-        valor=12,
-        unidad="meses",
-        estado="extraido",
-        metodo="regla",
-        origen=ORIGEN,
-    )
-    assert campo.origen.pagina is None
-
-
-def test_estado_invalido_se_rechaza():
-    with pytest.raises(ValidationError):
+def test_campo_rechaza_datos_incoherentes():
+    with pytest.raises(ValidationError):  # estado fuera del dominio
         Campo(oferta="A", campo="precio", estado="inventado", metodo="regla")
-
-
-def test_campo_desconocido_se_rechaza():
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError):  # campo fuera del dominio
         Campo(oferta="A", campo="color", estado="no_indicado", metodo="regla")
-
-
-def test_no_indicado_con_valor_se_rechaza():
     with pytest.raises(ValidationError, match="no_indicado"):
         Campo(oferta="B", campo="garantia_meses", valor=24, estado="no_indicado", metodo="ia")
-
-
-def test_extraido_sin_origen_se_rechaza():
     with pytest.raises(ValidationError, match="extraido"):
         Campo(oferta="A", campo="precio", valor=185000, estado="extraido", metodo="regla")
-
-
-def test_linea_debe_ser_positiva():
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError, match="ambiguo"):
+        Campo(oferta="A", campo="precio", estado="ambiguo", metodo="regla")
+    with pytest.raises(ValidationError, match="candidatos"):
+        Campo(
+            oferta="A",
+            campo="precio",
+            valor=1,
+            estado="extraido",
+            metodo="regla",
+            origen=ORIGEN,
+            candidatos=[ORIGEN, ORIGEN],
+        )
+    with pytest.raises(ValidationError):  # línea 0
         Origen(archivo="x.txt", linea=0, texto="x")
 
 

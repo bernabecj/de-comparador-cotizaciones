@@ -7,7 +7,7 @@ import yaml
 from pydantic import BaseModel, Field, model_validator
 
 NombreCampo = Literal["potencia", "precio", "plazo_entrega_dias", "garantia_meses"]
-Estado = Literal["extraido", "no_indicado", "no_verificado"]
+Estado = Literal["extraido", "no_indicado", "no_verificado", "ambiguo"]
 
 
 class Origen(BaseModel):
@@ -30,6 +30,7 @@ class Campo(BaseModel):
     estado: Estado
     metodo: str
     origen: Origen | None = None
+    candidatos: list[Origen] = Field(default_factory=list)  # solo en ambiguo
 
     @model_validator(mode="after")
     def _coherencia_de_estado(self) -> "Campo":
@@ -37,6 +38,10 @@ class Campo(BaseModel):
             raise ValueError("un campo no_indicado no puede tener valor ni origen")
         if self.estado == "extraido" and (self.valor is None or self.origen is None):
             raise ValueError("un campo extraido necesita valor y origen")
+        if self.estado == "ambiguo" and (self.valor is not None or len(self.candidatos) < 2):
+            raise ValueError("un campo ambiguo no tiene valor y necesita al menos 2 candidatos")
+        if self.estado != "ambiguo" and self.candidatos:
+            raise ValueError("solo un campo ambiguo tiene candidatos")
         return self
 
 

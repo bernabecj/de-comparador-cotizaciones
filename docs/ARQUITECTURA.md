@@ -50,7 +50,7 @@ Cada fila de `campos` es un `Campo`:
 }
 ```
 
-`estado`: `extraido` (cita verificada), `no_indicado` (valor nulo, nunca se rellena) o `no_verificado` (la IA citó algo que no existe; se descarta).
+`estado`: `extraido` (cita verificada), `no_indicado` (valor nulo, nunca se rellena), `ambiguo` (el documento da valores distintos en varias líneas; no se elige ninguno y se guardan todas las citas en `candidatos`) o `no_verificado` (la IA citó algo que no existe; se descarta).
 
 ## Puerta de calidad
 

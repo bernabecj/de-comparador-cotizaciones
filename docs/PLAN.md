@@ -6,7 +6,7 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 |---|---|---|
 | 0 | Base del proyecto | Hecho |
 | 1 | Modelos y bronze | Hecho |
-| 2 | Extracción por reglas | Pendiente |
+| 2 | Extracción por reglas | Hecho |
 | 3 | Extracción con IA | Pendiente |
 | 4 | Silver y puerta de calidad | Pendiente |
 | 5 | Gold: comparación y recomendación | Pendiente |
@@ -42,10 +42,12 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 **Entregables:** patrones regex por campo, `Campo` con origen, faltantes como `no_indicado`.
 
 **Verificación:**
-- [ ] Los 4 campos (potencia, precio, plazo, garantía) de A, B y C, con su unidad y régimen, coinciden con una tabla esperada fija en la prueba
-- [ ] Lee `1.200`, `160.000` y `170.000,00 €` como números correctos
-- [ ] La garantía de B y C queda `no_indicado` con valor nulo
-- [ ] Cada campo extraído cita un texto que existe en su línea
+- [x] Los 4 campos (potencia, precio, plazo, garantía) de A, B y C, con su unidad y régimen, coinciden con una tabla esperada fija en la prueba
+- [x] Lee `1.200`, `160.000` y `170.000,00 €` como números correctos
+- [x] La garantía de B y C queda `no_indicado` con valor nulo
+- [x] Cada campo extraído cita un texto que existe en su línea
+- [x] Un campo con valores distintos en dos líneas queda `ambiguo`, con ambas citas; con el mismo valor se toma la primera
+- [x] Las líneas sospechosas nunca se usan para extraer
 
 ## 3. Extracción con IA
 
