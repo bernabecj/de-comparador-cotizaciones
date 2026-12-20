@@ -30,7 +30,7 @@ Todas las tablas se particionan por solicitud: `data/lake/<capa>/solicitud=<id>/
 | | `documentos.parquet` | `archivo`, `oferta`, `formato`, `sha256`, `recibido_en` |
 | | `lineas.parquet` | `archivo`, `pagina` (nula en `.txt`), `linea`, `texto`, `sospechosa`: la base para verificar citas |
 | Silver | `campos.parquet` | Un `Campo` por fila, con origen y estado |
-| | `ofertas.parquet` | Una fila por oferta: deduplicada (R01), moneda en USD (R04) |
+| | `ofertas.parquet` | Una fila por oferta: datos extraídos, `precio_usd` y `tipo_cambio` (R04), `faltantes` y `duplicada_de` (R01: la copia se marca, no se borra) |
 | Gold | `comparacion.parquet` / `.csv` | Veredicto y observaciones por oferta |
 | | `reporte.md` / `.html` | Comparación y recomendación |
 | | `borradores/*.eml` | Consultas marcadas como no enviadas |
@@ -54,7 +54,7 @@ Cada fila de `campos` es un `Campo`:
 
 ## Puerta de calidad
 
-Entre silver y gold: Great Expectations en modo efímero, con la suite `ofertas` en código. Valida que los datos estén bien formados, no si una oferta conviene: que B no sea comparable es un resultado de gold, no un fallo de calidad.
+Entre silver y gold: Great Expectations en modo efímero (sin carpeta `gx/` ni analítica), con la suite `ofertas` en código. Se aplica a las ofertas vigentes, sin `duplicada_de`, y el resultado queda en `data/lake/calidad/`. Valida que los datos estén bien formados, no si una oferta conviene: que B no sea comparable es un resultado de gold, no un fallo de calidad.
 
 | Suite | Expectativas principales |
 |---|---|

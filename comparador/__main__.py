@@ -7,14 +7,21 @@ import argparse
 import sys
 from pathlib import Path
 
+import pandas as pd
 from pydantic import ValidationError
 
 from comparador import __version__
 from comparador.bronze import BronzeInmutable, FormatoNoSoportado, escribir_bronze
+from comparador.calidad.puerta import validar_ofertas
 from comparador.extraccion.ia import ErrorIA, ExtractorClaude, ExtractorSimulado, completar_con_ia
 from comparador.extraccion.reglas import extraer_bronze
 from comparador.modelos import Solicitud
-from comparador.silver import escribir_campos
+from comparador.silver import (
+    MonedaSinTipoCambio,
+    consolidar_ofertas,
+    escribir_campos,
+    escribir_ofertas,
+)
 
 MODOS = ("reglas", "simulado", "ia")
 
@@ -77,12 +84,18 @@ def main(argv: list[str] | None = None) -> int:
             extractor = ExtractorSimulado() if args.modo == "simulado" else ExtractorClaude()
             extraidos, ia = completar_con_ia(extraidos, bronze.ruta, extractor, args.cache)
         campos = escribir_campos(extraidos, args.lake, solicitud)
+        documentos = pd.read_parquet(bronze.ruta / "documentos.parquet")
+        ofertas = escribir_ofertas(
+            consolidar_ofertas(extraidos, documentos, solicitud), args.lake, solicitud
+        )
+        puerta = validar_ofertas(ofertas.tabla, args.lake, solicitud)
     except (
         FileNotFoundError,
         ValidationError,
         FormatoNoSoportado,
         BronzeInmutable,
         ErrorIA,
+        MonedaSinTipoCambio,
     ) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -96,6 +109,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ia ({args.modo}): {ia.consultados} campos consultados, {_estados(ia.por_estado)}")
     ambiguos = campos.por_estado.get("ambiguo", 0)
     print(f"silver: {campos.total} campos ({_estados(campos.por_estado)}, {ambiguos} ambiguos)")
+    duplicadas = int(ofertas.tabla["duplicada_de"].notna().sum())
+    print(f"silver: {len(ofertas.tabla)} ofertas, {duplicadas} duplicadas en {ofertas.ruta}")
+
+    if not puerta.exito:
+        print(f"calidad: FALLA suite ofertas: {'; '.join(puerta.fallidas)}", file=sys.stderr)
+        print(f"detalle en {puerta.ruta}; gold no se escribe", file=sys.stderr)
+        return 1
+    print(f"calidad: suite ofertas OK ({puerta.evaluadas} expectativas)")
     print("Siguientes etapas aún no implementadas.")
     return 0
 

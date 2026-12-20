@@ -46,18 +46,22 @@ class Campo(BaseModel):
 
 
 class Oferta(BaseModel):
-    """Una cotización consolidada. Versión inicial: se completa en el bloque 4."""
+    """Una cotización consolidada: una fila de silver/ofertas.parquet."""
 
     oferta: str
+    archivo: str
     sha256: str
     potencia: float | None = None
     unidad_potencia: str | None = None
     regimen: str | None = None
     precio: float | None = None
     moneda: str | None = None
+    tipo_cambio: float | None = None  # a USD; 1 si ya está en USD
     precio_usd: float | None = None
     plazo_entrega_dias: float | None = None
     garantia_meses: float | None = None
+    faltantes: list[NombreCampo] = Field(default_factory=list)  # campos sin valor extraido
+    duplicada_de: str | None = None  # R01: oferta original de la que es copia
 
 
 class Decision(BaseModel):

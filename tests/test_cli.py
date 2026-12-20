@@ -19,6 +19,8 @@ def test_ejecucion_del_caso(tmp_path, capsys):
     assert (
         "silver: 16 campos (14 extraídos, 2 no indicados, 0 no verificados, 0 ambiguos)" in salida
     )
+    assert "silver: 4 ofertas, 1 duplicadas" in salida
+    assert "calidad: suite ofertas OK" in salida
     assert (tmp_path / "silver" / "solicitud=caso-generador" / "campos.parquet").exists()
 
 

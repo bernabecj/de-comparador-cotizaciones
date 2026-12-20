@@ -8,7 +8,7 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 | 1 | Modelos y bronze | Hecho |
 | 2 | Extracción por reglas | Hecho |
 | 3 | Extracción con IA | Hecho |
-| 4 | Consolidación de ofertas y puerta de calidad | Pendiente |
+| 4 | Consolidación de ofertas y puerta de calidad | Hecho |
 | 5 | Gold: comparación y recomendación | Pendiente |
 | 6 | Reportes y borradores | Pendiente |
 | 7 | Cierre y demo | Pendiente |
@@ -64,11 +64,11 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 **Entregables:** `campos.parquet`, R01–R04, `ofertas.parquet`, puerta silver → gold con la suite `ofertas`, resultado en `data/lake/calidad/`.
 
 **Verificación:**
-- [ ] A2 queda excluida por duplicado de A
-- [ ] C queda en USD 187.000
-- [ ] La suite `ofertas` pasa con los datos del caso
-- [ ] Cada simulacro (unidad desconocida, número mal leído, sin deduplicar) hace fallar la puerta
-- [ ] Si la puerta falla: gold no se escribe y el código de salida es 1
+- [x] A2 queda excluida por duplicado de A
+- [x] C queda en USD 187.000
+- [x] La suite `ofertas` pasa con los datos del caso
+- [x] Cada simulacro (unidad desconocida, número mal leído, sin deduplicar) hace fallar la puerta
+- [x] Si la puerta falla: gold no se escribe y el código de salida es 1
 
 ## 5. Gold: comparación y recomendación
 
