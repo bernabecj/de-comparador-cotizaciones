@@ -42,7 +42,7 @@ Se necesita un generador de **al menos 1.200 kW COP**. Tipo de cambio: **1 EUR =
 
 - **Arquitectura medallón:** bronze (documentos tal cual), silver (datos extraídos y validados), gold (comparación y reporte). [Detalle](docs/ARQUITECTURA.md#capas)
 - **Python puro, no PySpark:** el volumen es de pocos KB. [Por qué](docs/STACK.md#por-qué-python-puro-y-no-pyspark)
-- **Puertas de calidad con Great Expectations** entre capas: si fallan, no hay reporte. [Detalle](docs/ARQUITECTURA.md#puerta-de-calidad)
+- **Puerta de calidad con Great Expectations** entre silver y gold: si falla, no hay reporte. [Detalle](docs/ARQUITECTURA.md#puerta-de-calidad)
 - **Sin orquestador en el prototipo;** en producción, Step Functions. [AWS](docs/PRODUCCION.md)
 - **Entrada mixta:** A y A2 en `.txt`, B y C en PDF con texto seleccionable. Los PDF escaneados quedan fuera de alcance.
 - 1.200 kW exactos cumplen. La entrega se anota, no descalifica: no hay plazo máximo.
@@ -94,7 +94,7 @@ comparador/
 ├── extraccion/        reglas, IA, simulado, caché, verificación de citas
 ├── silver.py          campos y ofertas: R01–R04
 ├── gold.py            comparación y recomendación: R05–R10
-├── calidad/           suites de Great Expectations
+├── calidad/           suite de Great Expectations (silver → gold)
 ├── reporte.py         CSV, Markdown, HTML
 └── borradores.py      correos .eml sin enviar
 data/cotizaciones/     A y A2 en .txt, B y C en PDF

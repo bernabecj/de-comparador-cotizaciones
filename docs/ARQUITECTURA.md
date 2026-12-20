@@ -1,6 +1,6 @@
 # Arquitectura
 
-Arquitectura medallón local: cada capa se escribe en `data/lake/` y **solo se promueve a la siguiente si pasa su puerta de calidad**.
+Arquitectura medallón local: cada capa se escribe en `data/lake/`, y **silver solo se promueve a gold si pasa la puerta de calidad**.
 
 ## Flujo
 
@@ -10,8 +10,6 @@ data/cotizaciones/  (no confiable)
    ▼
 BRONZE ── documentos tal cual: copia inmutable, SHA-256, líneas numeradas
    │      extracción: reglas → IA solo si faltan campos (caché) → verificación de citas
-   │
-   ├── Puerta GE: campos_extraidos
    ▼
 SILVER ── campos con origen · ofertas sin duplicados, moneda normalizada
    │
@@ -56,14 +54,15 @@ Cada fila de `campos` es un `Campo`:
 
 ## Puerta de calidad
 
-Great Expectations en modo efímero, con suites en código. Valida que los datos estén bien formados, no si una oferta conviene: que B no sea comparable es un resultado de gold, no un fallo de calidad.
+Entre silver y gold: Great Expectations en modo efímero, con la suite `ofertas` en código. Valida que los datos estén bien formados, no si una oferta conviene: que B no sea comparable es un resultado de gold, no un fallo de calidad.
 
-| Puerta | Expectativas principales |
+| Suite | Expectativas principales |
 |---|---|
-| Bronze → Silver: `campos_extraidos` | Todo campo `extraido` tiene origen y cita verificada; todo `no_indicado` tiene valor nulo; (`oferta`, `campo`) único |
-| Silver → Gold: `ofertas` | Oferta, hash y combinación de datos únicos; unidad, régimen y moneda en su dominio; precio > 0; rangos de cordura (potencia 10–20.000) |
+| `ofertas` | Oferta, hash y combinación de datos únicos; unidad, régimen y moneda en su dominio; precio > 0; rangos de cordura (potencia 10–20.000) |
 
-Las pruebas corren el flujo sobre copias corruptas en una carpeta temporal (unidad desconocida, número mal leído, cita falsa, garantía inventada, sin deduplicar). Cada caso debe detener la promoción.
+Al llegar a silver, cada `Campo` se valida con Pydantic al crearse (un `no_indicado` no puede tener valor, un `extraido` necesita cita) y R03 descarta las citas que no existen o están en líneas sospechosas.
+
+Las pruebas corren el flujo sobre copias corruptas en una carpeta temporal (unidad desconocida, número mal leído, sin deduplicar). Cada caso debe impedir que se escriba gold.
 
 ## Reglas
 

@@ -12,7 +12,7 @@ S3 bronze/solicitud=<id>/   documentos originales (análisis de malware, Object 
    │  cierre de recepción o fecha límite (EventBridge)
    ▼
 Step Functions: una ejecución por solicitud
-   │  Lambda extracción (+ Bedrock) → Puerta GE campos_extraidos
+   │  Lambda extracción (+ Bedrock) → verificación de citas
    ▼
 S3 silver/solicitud=<id>/   campos, ofertas (Parquet)
    │  Lambda normalización → Puerta GE ofertas   ──► falla: alerta SNS, sin gold
@@ -57,7 +57,7 @@ El flujo se dispara por eventos y espera días a una persona. Step Functions esp
 
 ## Operación
 
-- **Métricas:** % de campos por IA, citas no verificadas, fallos de puerta por capa, costo por documento.
+- **Métricas:** % de campos por IA, citas no verificadas, fallos de la puerta de calidad, costo por documento.
 - **Evaluación continua:** set de cotizaciones reales etiquetadas; si un cambio de prompt, reglas o modelo baja la precisión, no se despliega.
 - **Reprocesamiento:** un cambio de reglas regenera silver y gold desde bronze; cada decisión registra la versión de reglas, prompt y modelo.
 

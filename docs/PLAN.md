@@ -8,7 +8,7 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 | 1 | Modelos y bronze | Hecho |
 | 2 | Extracción por reglas | Pendiente |
 | 3 | Extracción con IA | Pendiente |
-| 4 | Silver y puertas de calidad | Pendiente |
+| 4 | Silver y puerta de calidad | Pendiente |
 | 5 | Gold: comparación y recomendación | Pendiente |
 | 6 | Reportes y borradores | Pendiente |
 | 7 | Cierre y demo | Pendiente |
@@ -57,16 +57,16 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 - [ ] Sin clave, `--modo ia` termina con un mensaje claro, no con una traza
 - [ ] Con clave (manual, opcional): `--modo ia` produce el mismo resultado final
 
-## 4. Silver y puertas de calidad
+## 4. Silver y puerta de calidad
 
-**Entregables:** `campos.parquet`, suite `campos_extraidos`, R01–R04, `ofertas.parquet`, suite `ofertas`, resultado en `data/lake/calidad/`.
+**Entregables:** `campos.parquet`, R01–R04, `ofertas.parquet`, puerta silver → gold con la suite `ofertas`, resultado en `data/lake/calidad/`.
 
 **Verificación:**
 - [ ] A2 queda excluida por duplicado de A
 - [ ] C queda en USD 187.000
-- [ ] Las dos suites pasan con los datos del caso
-- [ ] Cada simulacro (unidad desconocida, número mal leído, cita falsa, garantía inventada, sin deduplicar) hace fallar una puerta
-- [ ] Si una puerta falla: gold no se escribe y el código de salida es 1
+- [ ] La suite `ofertas` pasa con los datos del caso
+- [ ] Cada simulacro (unidad desconocida, número mal leído, sin deduplicar) hace fallar la puerta
+- [ ] Si la puerta falla: gold no se escribe y el código de salida es 1
 
 ## 5. Gold: comparación y recomendación
 

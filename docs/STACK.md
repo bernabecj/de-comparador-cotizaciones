@@ -22,11 +22,11 @@ Son cuatro documentos de pocos KB. Spark añadiría Java y segundos de arranque 
 
 ## ¿Por qué medallón en un prototipo tan chico?
 
-No es por volumen sino por trazabilidad: bronze guarda la evidencia sin tocar, silver y gold se regeneran desde ella cuando cambia una regla, y cada promoción pasa por una puerta de calidad. Es la misma estructura que tendría en S3 ([PRODUCCION.md](PRODUCCION.md)).
+No es por volumen sino por trazabilidad: bronze guarda la evidencia sin tocar, silver y gold se regeneran desde ella cuando cambia una regla, y gold solo se escribe si silver pasa la puerta de calidad. Es la misma estructura que tendría en S3 ([PRODUCCION.md](PRODUCCION.md)).
 
 ## ¿Por qué Great Expectations en modo efímero?
 
-Es el mismo patrón de puerta de calidad de [Quito Transport Platform](https://github.com/bernabecj/quito-transport-platform). El modo efímero evita el Data Context, los YAML y los stores en disco: las suites viven en código, junto a lo que validan. Pydantic valida registros; GE valida el lote (unicidad, condiciones entre columnas).
+Es el mismo patrón de puerta de calidad de [Quito Transport Platform](https://github.com/bernabecj/quito-transport-platform). El modo efímero evita el Data Context, los YAML y los stores en disco: las suites viven en código, junto a lo que validan. Pydantic valida cada registro en silver; GE valida el lote completo antes de gold (unicidad, dominios, rangos).
 
 ## ¿Por qué sin Airflow?
 
