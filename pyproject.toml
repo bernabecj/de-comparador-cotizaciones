@@ -1,0 +1,52 @@
+[tool.poetry]
+name = "comparador-cotizaciones"
+version = "0.1.0"
+description = "Prototipo que compara cotizaciones de generadores eléctricos y prepara la decisión de compra"
+authors = ["bernabecj"]
+license = "MIT"
+readme = "README.md"
+packages = [{ include = "comparador" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+pydantic = "^2.9"
+pandas = "^2.2"
+# Parquet para las capas del lake.
+pyarrow = ">=18"
+pyyaml = "^6.0"
+# Lectura de PDF con texto seleccionable; conserva página y línea para las citas.
+pdfplumber = ">=0.11"
+# Puertas de calidad entre capas, en modo efímero.
+great-expectations = "^1.3"
+jinja2 = "^3.1"
+
+# Modo --modo ia. No hace falta para los modos reglas y simulado.
+[tool.poetry.group.ia]
+optional = true
+
+[tool.poetry.group.ia.dependencies]
+anthropic = ">=0.70"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+pytest-cov = "^6.0"
+black = "^24.10"
+isort = "^5.13"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Permite importar comparador/ sin instalar el proyecto.
+pythonpath = ["."]
+addopts = "-v --cov=comparador --cov-report=term-missing"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

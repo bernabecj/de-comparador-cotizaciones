@@ -2,7 +2,7 @@
 
 Prototipo que lee cotizaciones de generadores eléctricos, extrae cada dato con su origen (archivo, línea, texto), detecta duplicados y faltantes, compara solo lo comparable y prepara la decisión de compra. **No decide ni envía nada**: deja un reporte, un log de decisiones y borradores de correo para que una persona apruebe.
 
-> **Estado: diseño.** El código, las pruebas y la demo se construyen sobre estos documentos.
+> **Estado: diseño.** El código se construye por bloques; avance en [docs/PLAN.md](docs/PLAN.md).
 
 | Documento | Contenido |
 |---|---|
@@ -10,6 +10,7 @@ Prototipo que lee cotizaciones de generadores eléctricos, extrae cada dato con 
 | [docs/STACK.md](docs/STACK.md) | Herramientas y por qué |
 | [docs/DECISIONES.md](docs/DECISIONES.md) | Seguridad, errores y costos |
 | [docs/PRODUCCION.md](docs/PRODUCCION.md) | Cómo se llevaría a AWS |
+| [docs/PLAN.md](docs/PLAN.md) | Bloques de trabajo y sus verificaciones |
 
 ---
 

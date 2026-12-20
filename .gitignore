@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Tooling caches
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Salidas locales: capas del lake y caché de extracciones de IA.
+data/lake/
+.cache/

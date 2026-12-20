@@ -43,7 +43,7 @@ Con el historial en Athena, gold sirve además para analizar proveedores: plazos
 | IA | Claude en Amazon Bedrock (sin clave; los datos no salen de la cuenta) |
 | Catálogo y consulta | Glue Data Catalog + Athena |
 | Aprobación | SNS + API Gateway |
-| Infraestructura y despliegue | Terraform, GitHub Actions con OIDC |
+| Infraestructura y despliegue | Terraform |
 | Monitoreo | CloudWatch, CloudTrail |
 
 ## ¿Por qué Step Functions y no Airflow?

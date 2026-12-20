@@ -14,7 +14,6 @@
 | Reportes | Jinja2 → Markdown y HTML |
 | CLI | `python -m comparador` |
 | Pruebas y formato | pytest, black, isort |
-| CI | GitHub Actions |
 | Demo | [VHS](https://github.com/charmbracelet/vhs) → GIF |
 
 ## ¿Por qué Python puro y no PySpark?
@@ -43,4 +42,4 @@ Para demostrar el camino de IA (caché, verificación de citas, defensa contra i
 
 ## ¿Cómo se prueba en otro entorno?
 
-`pip install -r requirements.txt` y listo: sin nube ni clave. CI lo corre en un Linux limpio en cada push.
+`pip install -r requirements.txt` y listo: sin nube ni clave. `pytest` confirma el resultado esperado.
