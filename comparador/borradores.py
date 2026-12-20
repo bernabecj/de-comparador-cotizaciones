@@ -60,16 +60,13 @@ def _borrador(oferta, solicitud: Solicitud) -> EmailMessage:
 
 
 def escribir_borradores(lake: Path, solicitud: Solicitud) -> list[Path]:
-    particion = f"solicitud={solicitud.solicitud}"
-    gold = lake / "gold" / particion
+    gold = solicitud.ruta(lake, "gold")
     comparacion = pd.read_parquet(gold / "comparacion.parquet")
-    archivos = pd.read_parquet(lake / "silver" / particion / "ofertas.parquet")
+    archivos = pd.read_parquet(solicitud.ruta(lake, "silver") / "ofertas.parquet")
     tabla = comparacion.merge(archivos[["oferta", "archivo"]], on="oferta")
 
     destino = gold / "borradores"
     destino.mkdir(parents=True, exist_ok=True)
-    for viejo in destino.glob("*.eml"):  # al regenerar no quedan borradores obsoletos
-        viejo.unlink()
 
     rutas = []
     for oferta in tabla[tabla["consultas"].map(len) > 0].itertuples():

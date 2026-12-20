@@ -4,7 +4,9 @@ import comparador.__main__ as cli
 from comparador.calidad.puerta import validar_ofertas
 from tests.test_silver import SOLICITUD, tabla_del_caso
 
-INFORME = "calidad/solicitud=caso-generador/ofertas.json"
+
+def _informe(lake):
+    return SOLICITUD.ruta(lake, "calidad") / "ofertas.json"
 
 
 def test_la_suite_pasa_con_el_caso(tmp_path):
@@ -12,7 +14,7 @@ def test_la_suite_pasa_con_el_caso(tmp_path):
 
     assert resultado.exito
     assert resultado.fallidas == []
-    informe = json.loads((tmp_path / INFORME).read_text(encoding="utf-8"))
+    informe = json.loads(_informe(tmp_path).read_text(encoding="utf-8"))
     assert informe["exito"] and informe["ofertas_validadas"] == 3  # A2 no se valida
 
 
@@ -52,9 +54,11 @@ def test_si_la_puerta_falla_no_hay_gold(tmp_path, monkeypatch, capsys):
             oferta.duplicada_de = None
         return ofertas
 
-    monkeypatch.setattr(cli, "consolidar_ofertas", consolidar_sin_deduplicar)
+    assert cli.main(["--lake", str(tmp_path)]) == 0  # primera corrida del día: hay gold
+    assert SOLICITUD.ruta(tmp_path, "gold").exists()
 
-    assert cli.main(["--lake", str(tmp_path)]) == 1
+    monkeypatch.setattr(cli, "consolidar_ofertas", consolidar_sin_deduplicar)
+    assert cli.main(["--lake", str(tmp_path)]) == 1  # misma fecha, ahora falla la puerta
     assert "calidad: FALLA suite ofertas" in capsys.readouterr().err
-    assert (tmp_path / INFORME).exists()
-    assert not (tmp_path / "gold").exists()
+    assert _informe(tmp_path).exists()
+    assert not SOLICITUD.ruta(tmp_path, "gold").exists()  # no queda el gold anterior

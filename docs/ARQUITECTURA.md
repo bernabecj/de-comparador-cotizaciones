@@ -8,7 +8,7 @@ Arquitectura medallón local: cada capa se escribe en `data/lake/`, y **silver s
 data/cotizaciones/  (no confiable)
    │
    ▼
-BRONZE ── documentos tal cual: copia inmutable, SHA-256, líneas numeradas
+BRONZE ── documentos tal cual: copia del día, SHA-256, líneas numeradas
    │      extracción: reglas → IA solo si faltan campos (caché) → verificación de citas
    ▼
 SILVER ── campos con origen · ofertas sin duplicados, moneda normalizada
@@ -22,7 +22,7 @@ Cada etapa es una función pura sobre una capa; por eso pasa a producción sin r
 
 ## Capas
 
-Todas las tablas se particionan por solicitud: `data/lake/<capa>/solicitud=<id>/`.
+Todas las capas se particionan por fecha de proceso y solicitud: `data/lake/<capa>/anio=AAAA/mes=MM/dia=DD/solicitud=<id>/`. Por ahora, correr de nuevo el mismo día reescribe la partición completa (idempotente: mismo resultado) y las de otros días no se tocan. `--fecha` elige el día.
 
 | Capa | Tabla | Contenido |
 |---|---|---|

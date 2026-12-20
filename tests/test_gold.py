@@ -1,15 +1,21 @@
 import shutil
+from pathlib import Path
 
 import pandas as pd
 
 from comparador.__main__ import main
+from comparador.modelos import Solicitud
 
-GOLD = "gold/solicitud=caso-generador"
+SOLICITUD = Solicitud.desde_yaml(Path("data/solicitud.yaml"))  # fecha de hoy, como el CLI
+
+
+def _gold(lake):
+    return SOLICITUD.ruta(lake, "gold")
 
 
 def _leer(lake):
-    comparacion = pd.read_parquet(lake / GOLD / "comparacion.parquet").set_index("oferta")
-    decisiones = (lake / GOLD / "decisiones.jsonl").read_text(encoding="utf-8")
+    comparacion = pd.read_parquet(_gold(lake) / "comparacion.parquet").set_index("oferta")
+    decisiones = (_gold(lake) / "decisiones.jsonl").read_text(encoding="utf-8")
     return comparacion, decisiones
 
 
@@ -27,7 +33,7 @@ def test_extremo_a_extremo(lake):
     assert list(comparacion.loc["C", "consultas"]) == ["garantía"]
     assert list(comparacion.loc["A", "consultas"]) == []
     assert comparacion.loc["C", "precio_usd"] == 187000
-    assert (lake / GOLD / "comparacion.csv").exists()
+    assert (_gold(lake) / "comparacion.csv").exists()
 
 
 def test_log_de_decisiones(lake):

@@ -34,10 +34,6 @@ class FormatoNoSoportado(ValueError):
     pass
 
 
-class BronzeInmutable(RuntimeError):
-    pass
-
-
 @dataclass
 class ResumenBronze:
     documentos: int
@@ -91,43 +87,37 @@ def leer_lineas(ruta: Path) -> list[dict]:
     return filas
 
 
-def _recibidos_previos(ruta_tabla: Path) -> dict[str, str]:
+def _recibidos_previos(ruta_tabla: Path) -> dict[tuple[str, str], str]:
+    """(archivo, sha256) → recibido_en de la corrida anterior del mismo día."""
     if not ruta_tabla.exists():
         return {}
     previos = pd.read_parquet(ruta_tabla)
-    return dict(zip(previos["archivo"], previos["recibido_en"]))
+    return dict(zip(zip(previos["archivo"], previos["sha256"]), previos["recibido_en"]))
 
 
 def escribir_bronze(entrada: Path, lake: Path, solicitud: Solicitud) -> ResumenBronze:
-    destino = lake / "bronze" / f"solicitud={solicitud.solicitud}"
-    copias = destino / "documentos"
-    copias.mkdir(parents=True, exist_ok=True)
-
+    """Copia la entrada a la partición del día. El mismo día se reescribe completa."""
     archivos = sorted(p for p in entrada.iterdir() if p.is_file() and not p.name.startswith("."))
+    leidos = [(ruta, leer_lineas(ruta), sha256(ruta)) for ruta in archivos]  # valida antes de tocar
+
+    destino = solicitud.ruta(lake, "bronze")
+    # Un documento sin cambios conserva su hora de recepción: reescribir da lo mismo.
     recibidos = _recibidos_previos(destino / "documentos.parquet")
+    destino = solicitud.ruta(lake, "bronze", nueva=True)
+    copias = destino / "documentos"
+    copias.mkdir(parents=True)
     ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     documentos, lineas = [], []
-    for ruta in archivos:
-        filas = leer_lineas(ruta)  # valida el formato antes de copiar nada
-        huella = sha256(ruta)
-
-        copia = copias / ruta.name
-        if copia.exists():
-            if sha256(copia) != huella:
-                raise BronzeInmutable(
-                    f"{ruta.name} ya está en bronze con otro contenido; bronze no se sobrescribe"
-                )
-        else:
-            shutil.copy2(ruta, copia)
-
+    for ruta, filas, huella in leidos:
+        shutil.copy2(ruta, copias / ruta.name)
         documentos.append(
             {
                 "archivo": ruta.name,
                 "oferta": oferta_de(ruta),
                 "formato": FORMATOS[ruta.suffix.lower()],
                 "sha256": huella,
-                "recibido_en": recibidos.get(ruta.name, ahora),
+                "recibido_en": recibidos.get((ruta.name, huella), ahora),
             }
         )
         lineas.extend(filas)

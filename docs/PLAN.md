@@ -26,7 +26,7 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 
 ## 1. Modelos y bronze
 
-**Entregables:** modelos Pydantic (`Origen`, `Campo`, `Oferta`, `Decision`), lectura de `solicitud.yaml`, capa bronze: copia inmutable, SHA-256, `lineas.parquet` con página para PDF y marca de línea sospechosa.
+**Entregables:** modelos Pydantic (`Origen`, `Campo`, `Oferta`, `Decision`), lectura de `solicitud.yaml`, capa bronze: copia por día, SHA-256, `lineas.parquet` con página para PDF y marca de línea sospechosa.
 
 **Verificación:**
 - [x] A y A2 tienen el mismo hash; B y C, distinto

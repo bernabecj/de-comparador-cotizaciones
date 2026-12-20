@@ -31,4 +31,4 @@ def test_consolidacion_del_caso(tmp_path):
     assert list(tabla.loc["B", "faltantes"]) == ["garantia_meses"]
     assert list(tabla.loc["C", "faltantes"]) == ["garantia_meses"]
     assert pd.isna(tabla.loc["B", "garantia_meses"])
-    assert (tmp_path / "silver" / "solicitud=caso-generador" / "ofertas.parquet").exists()
+    assert (SOLICITUD.ruta(tmp_path, "silver") / "ofertas.parquet").exists()

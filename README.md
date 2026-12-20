@@ -68,7 +68,7 @@ python -m comparador
 
 Lee `data/cotizaciones/`, escribe las capas en `data/lake/` e imprime el veredicto de cada oferta.
 
-**3. Ver el resultado** en `data/lake/gold/solicitud=caso-generador/`:
+**3. Ver el resultado** en `data/lake/gold/anio=AAAA/mes=MM/dia=DD/solicitud=caso-generador/`:
 
 | Archivo | Qué es |
 |---|---|
@@ -84,13 +84,15 @@ Lee `data/cotizaciones/`, escribe las capas en `data/lake/` e imprime el veredic
 | `python -m comparador --modo ia` | Claude real para campos faltantes (requiere `ANTHROPIC_API_KEY` en el entorno o en `.env`) |
 | `pytest` | Todas las pruebas: resultado esperado y simulacros de la puerta de calidad |
 
+Las capas se particionan por fecha de proceso: correr de nuevo el mismo día reescribe esa partición, y `--fecha AAAA-MM-DD` reprocesa otro día.
+
 Si la puerta de calidad falla, gold no se escribe, el detalle queda en `data/lake/calidad/` y el proceso termina con código 1.
 
 ## Estructura
 
 ```
 comparador/
-├── bronze.py          copia inmutable, hash, líneas numeradas
+├── bronze.py          copia por día, hash, líneas numeradas
 ├── extraccion/        reglas, IA, simulado, caché, verificación de citas
 ├── silver.py          campos y ofertas: R01–R04
 ├── gold.py            comparación y recomendación: R05–R10

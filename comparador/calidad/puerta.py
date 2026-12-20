@@ -98,7 +98,11 @@ def validar_ofertas(tabla: pd.DataFrame, lake: Path, solicitud: Solicitud) -> Re
             columnas = kwargs.get("column") or ", ".join(kwargs.get("column_list", []))
             fallidas.append(f"{r.expectation_config.type} ({columnas})")
 
-    destino = lake / "calidad" / f"solicitud={solicitud.solicitud}"
+    if not resultado.success:
+        # La puerta bloquea gold: tampoco queda el gold de una corrida anterior del mismo día.
+        solicitud.ruta(lake, "gold", nueva=True)
+
+    destino = solicitud.ruta(lake, "calidad", nueva=True)
     destino.mkdir(parents=True, exist_ok=True)
     ruta = destino / "ofertas.json"
     informe = {

@@ -8,16 +8,16 @@ No se construye en el ejercicio. Muestra cómo el prototipo pasaría a uso diari
 Correo (SES) / carga manual
    │
    ▼
-S3 bronze/solicitud=<id>/   documentos originales (análisis de malware, Object Lock)
+S3 bronze/anio=/mes=/dia=/solicitud=<id>/   documentos originales (análisis de malware, Object Lock)
    │  cierre de recepción o fecha límite (EventBridge)
    ▼
 Step Functions: una ejecución por solicitud
    │  Lambda extracción (+ Bedrock) → verificación de citas
    ▼
-S3 silver/solicitud=<id>/   campos, ofertas (Parquet)
+S3 silver/anio=/mes=/dia=/solicitud=<id>/   campos, ofertas (Parquet)
    │  Lambda normalización → Puerta GE ofertas   ──► falla: alerta SNS, sin gold
    ▼
-S3 gold/solicitud=<id>/     comparación, reporte, borradores, decisiones
+S3 gold/anio=/mes=/dia=/solicitud=<id>/     comparación, reporte, borradores, decisiones
    │
    ▼
 Espera de aprobación del comprador → Athena sobre las tres capas (Glue Data Catalog)

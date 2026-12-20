@@ -5,6 +5,7 @@ Conecta las etapas en orden. No contiene lógica propia: cada etapa vive en su m
 
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -12,7 +13,7 @@ from pydantic import ValidationError
 
 from comparador import __version__
 from comparador.borradores import escribir_borradores
-from comparador.bronze import BronzeInmutable, FormatoNoSoportado, escribir_bronze
+from comparador.bronze import FormatoNoSoportado, escribir_bronze
 from comparador.calidad.puerta import validar_ofertas
 from comparador.extraccion.ia import ErrorIA, ExtractorClaude, ExtractorSimulado, completar_con_ia
 from comparador.extraccion.reglas import extraer_bronze
@@ -59,6 +60,12 @@ def crear_parser() -> argparse.ArgumentParser:
         help="reglas: solo regex; simulado: IA con respuestas grabadas; ia: Claude real",
     )
     parser.add_argument(
+        "--fecha",
+        type=date.fromisoformat,
+        default=None,
+        help="fecha de proceso AAAA-MM-DD, define la partición (por defecto: hoy)",
+    )
+    parser.add_argument(
         "--cache",
         type=Path,
         default=Path(".cache"),
@@ -80,6 +87,8 @@ def main(argv: list[str] | None = None) -> int:
     args = crear_parser().parse_args(argv)
     try:
         solicitud = Solicitud.desde_yaml(args.solicitud)
+        if args.fecha:
+            solicitud.fecha = args.fecha
         bronze = escribir_bronze(args.entrada, args.lake, solicitud)
         extraidos = extraer_bronze(bronze.ruta)
         ia = None
@@ -96,14 +105,13 @@ def main(argv: list[str] | None = None) -> int:
         FileNotFoundError,
         ValidationError,
         FormatoNoSoportado,
-        BronzeInmutable,
         ErrorIA,
         MonedaSinTipoCambio,
     ) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 
-    print(f"solicitud: {solicitud.solicitud} (modo {args.modo})")
+    print(f"solicitud: {solicitud.solicitud}, fecha {solicitud.fecha} (modo {args.modo})")
     print(
         f"bronze: {bronze.documentos} documentos, {bronze.lineas} líneas, "
         f"{bronze.sospechosas} sospechosas en {bronze.ruta}"

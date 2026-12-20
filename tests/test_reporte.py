@@ -5,13 +5,18 @@ from email.parser import BytesParser
 from pathlib import Path
 
 from comparador.__main__ import main
+from comparador.modelos import Solicitud
 
-GOLD = "gold/solicitud=caso-generador"
+SOLICITUD = Solicitud.desde_yaml(Path("data/solicitud.yaml"))  # fecha de hoy, como el CLI
+
+
+def _gold(lake):
+    return SOLICITUD.ruta(lake, "gold")
 
 
 def test_el_reporte_muestra_lo_necesario_para_decidir(lake):
     for nombre in ("reporte.md", "reporte.html"):
-        reporte = (lake / GOLD / nombre).read_text(encoding="utf-8")
+        reporte = (_gold(lake) / nombre).read_text(encoding="utf-8")
         assert "Recomendada: A" in reporte
         assert "No comparable: kVA PRP frente a kW COP" in reporte
         assert "Duplicado de A" in reporte
@@ -31,7 +36,7 @@ def test_el_texto_de_las_cotizaciones_se_escapa(tmp_path):
     a.write_text(texto, encoding="utf-8")
 
     assert main(["--entrada", str(entrada), "--lake", str(tmp_path / "lake")]) == 0
-    gold = tmp_path / "lake" / GOLD
+    gold = _gold(tmp_path / "lake")
     html = (gold / "reporte.html").read_text(encoding="utf-8")
     md = (gold / "reporte.md").read_text(encoding="utf-8")
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
@@ -39,7 +44,7 @@ def test_el_texto_de_las_cotizaciones_se_escapa(tmp_path):
 
 
 def test_solo_dos_borradores_no_enviados(lake):
-    borradores = sorted((lake / GOLD / "borradores").glob("*.eml"))
+    borradores = sorted((_gold(lake) / "borradores").glob("*.eml"))
     assert [b.name for b in borradores] == ["consulta_B.eml", "consulta_C.eml"]
 
     pedidos = {}

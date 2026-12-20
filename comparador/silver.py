@@ -50,7 +50,7 @@ def _fila(campo: Campo) -> dict:
 
 
 def escribir_campos(campos: list[Campo], lake: Path, solicitud: Solicitud) -> ResumenCampos:
-    destino = lake / "silver" / f"solicitud={solicitud.solicitud}"
+    destino = solicitud.ruta(lake, "silver", nueva=True)  # primera tabla de silver del día
     destino.mkdir(parents=True, exist_ok=True)
 
     tabla = pd.DataFrame([_fila(c) for c in campos], columns=COLUMNAS_CAMPOS).astype(
@@ -150,7 +150,7 @@ class ResumenOfertas:
 
 
 def escribir_ofertas(ofertas: list[Oferta], lake: Path, solicitud: Solicitud) -> ResumenOfertas:
-    destino = lake / "silver" / f"solicitud={solicitud.solicitud}"
+    destino = solicitud.ruta(lake, "silver")
     destino.mkdir(parents=True, exist_ok=True)
     columnas = list(Oferta.model_fields)
     numericas = ["potencia", "precio", "tipo_cambio", "precio_usd"]

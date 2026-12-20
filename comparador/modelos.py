@@ -1,5 +1,7 @@
 """Modelos de datos compartidos por todas las etapas."""
 
+import shutil
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
@@ -83,6 +85,26 @@ class Solicitud(BaseModel):
     solicitud: str
     requisito: Requisito
     tipo_cambio: dict[str, float]
+    fecha: date = Field(default_factory=date.today)  # fecha de proceso: define la partición
+
+    def ruta(self, lake: Path, capa: str, nueva: bool = False) -> Path:
+        """Partición de una capa: <capa>/anio=AAAA/mes=MM/dia=DD/solicitud=<id>.
+
+        Con `nueva=True` la partición del día se vacía y se reescribe completa: correr dos
+        veces el mismo día da el mismo resultado. Las particiones de otros días no se tocan.
+        """
+        f = self.fecha
+        ruta = (
+            lake
+            / capa
+            / f"anio={f.year}"
+            / f"mes={f.month:02d}"
+            / f"dia={f.day:02d}"
+            / f"solicitud={self.solicitud}"
+        )
+        if nueva and ruta.exists():
+            shutil.rmtree(ruta)
+        return ruta
 
     @classmethod
     def desde_yaml(cls, ruta: Path) -> "Solicitud":

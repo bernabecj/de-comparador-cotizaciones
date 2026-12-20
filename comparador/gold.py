@@ -195,12 +195,12 @@ class ResumenGold:
 
 
 def escribir_gold(lake: Path, solicitud: Solicitud) -> ResumenGold:
-    silver = lake / "silver" / f"solicitud={solicitud.solicitud}"
+    silver = solicitud.ruta(lake, "silver")
     ofertas = pd.read_parquet(silver / "ofertas.parquet")
     campos = pd.read_parquet(silver / "campos.parquet")
     comparacion, decisiones = evaluar(ofertas, campos, solicitud)
 
-    destino = lake / "gold" / f"solicitud={solicitud.solicitud}"
+    destino = solicitud.ruta(lake, "gold", nueva=True)
     destino.mkdir(parents=True, exist_ok=True)
     comparacion.to_parquet(destino / "comparacion.parquet", index=False)
     csv = comparacion.copy()

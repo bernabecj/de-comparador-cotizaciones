@@ -86,12 +86,11 @@ def _evidencia(campos: pd.DataFrame, excluidas: set[str]) -> list[dict]:
 
 
 def contexto(lake: Path, solicitud: Solicitud) -> dict:
-    particion = f"solicitud={solicitud.solicitud}"
-    gold = lake / "gold" / particion
+    gold = solicitud.ruta(lake, "gold")
     comparacion = pd.read_parquet(gold / "comparacion.parquet")
-    campos = pd.read_parquet(lake / "silver" / particion / "campos.parquet")
+    campos = pd.read_parquet(solicitud.ruta(lake, "silver") / "campos.parquet")
     lineas = (gold / "decisiones.jsonl").read_text(encoding="utf-8").splitlines()
-    calidad = json.loads((lake / "calidad" / particion / "ofertas.json").read_text("utf-8"))
+    calidad = json.loads((solicitud.ruta(lake, "calidad") / "ofertas.json").read_text("utf-8"))
 
     filas = _filas(comparacion)
     recomendada = next((f for f in filas if f["recomendada"]), None)
@@ -117,7 +116,7 @@ def escribir_reporte(lake: Path, solicitud: Solicitud) -> Path:
     html = Environment(autoescape=True, **opciones)
     md = Environment(autoescape=False, finalize=_md_seguro, **opciones)
 
-    gold = lake / "gold" / f"solicitud={solicitud.solicitud}"
+    gold = solicitud.ruta(lake, "gold")
     (gold / "reporte.md").write_text(
         md.get_template("reporte.md.j2").render(**datos), encoding="utf-8"
     )
