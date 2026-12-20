@@ -7,7 +7,11 @@ import argparse
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from comparador import __version__
+from comparador.bronze import BronzeInmutable, FormatoNoSoportado, escribir_bronze
+from comparador.modelos import Solicitud
 
 MODOS = ("reglas", "simulado", "ia")
 
@@ -47,13 +51,24 @@ def crear_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = crear_parser().parse_args(argv)
-    print(f"entrada:   {args.entrada}")
-    print(f"solicitud: {args.solicitud}")
-    print(f"lake:      {args.lake}")
-    print(f"modo:      {args.modo}")
-    print("Etapas aún no implementadas (bloque 0).")
+    try:
+        solicitud = Solicitud.desde_yaml(args.solicitud)
+        bronze = escribir_bronze(args.entrada, args.lake, solicitud)
+    except (FileNotFoundError, ValidationError, FormatoNoSoportado, BronzeInmutable) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+    print(f"solicitud: {solicitud.solicitud} (modo {args.modo})")
+    print(
+        f"bronze: {bronze.documentos} documentos, {bronze.lineas} líneas, "
+        f"{bronze.sospechosas} sospechosas en {bronze.ruta}"
+    )
+    print("Siguientes etapas aún no implementadas.")
     return 0
 
 
 if __name__ == "__main__":
+    # En Windows, al redirigir la salida Python usa cp1252; se fuerza UTF-8 para las tildes.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

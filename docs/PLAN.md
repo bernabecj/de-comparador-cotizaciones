@@ -5,7 +5,7 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 | # | Bloque | Estado |
 |---|---|---|
 | 0 | Base del proyecto | Hecho |
-| 1 | Modelos y bronze | Pendiente |
+| 1 | Modelos y bronze | Hecho |
 | 2 | Extracción por reglas | Pendiente |
 | 3 | Extracción con IA | Pendiente |
 | 4 | Silver y puertas de calidad | Pendiente |
@@ -29,18 +29,20 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 **Entregables:** modelos Pydantic (`Origen`, `Campo`, `Oferta`, `Decision`), lectura de `solicitud.yaml`, capa bronze: copia inmutable, SHA-256, `lineas.parquet` con página para PDF y marca de línea sospechosa.
 
 **Verificación:**
-- [ ] A y A2 tienen el mismo hash; B y C, distinto
-- [ ] La potencia de B está en página 1, línea 6
-- [ ] Los `.txt` tienen `pagina` nula
-- [ ] La línea 14 de `cotizacion_inyeccion.pdf` está marcada como sospechosa, y ninguna línea del caso lo está
-- [ ] Correr dos veces da el mismo bronze
+- [x] A y A2 tienen el mismo hash; B y C, distinto
+- [x] La potencia de B está en página 1, línea 6
+- [x] Los `.txt` tienen `pagina` nula
+- [x] La línea 14 de `cotizacion_inyeccion.pdf` está marcada como sospechosa, y ninguna línea del caso lo está
+- [x] Correr dos veces da el mismo bronze
+- [x] Cambiar un documento ya ingerido da error de inmutabilidad
+- [x] Pydantic rechaza un `estado` inválido y un `no_indicado` con valor
 
 ## 2. Extracción por reglas
 
 **Entregables:** patrones regex por campo, `Campo` con origen, faltantes como `no_indicado`.
 
 **Verificación:**
-- [ ] Los 7 campos de A, B y C coinciden con una tabla esperada fija en la prueba
+- [ ] Los 4 campos (potencia, precio, plazo, garantía) de A, B y C, con su unidad y régimen, coinciden con una tabla esperada fija en la prueba
 - [ ] Lee `1.200`, `160.000` y `170.000,00 €` como números correctos
 - [ ] La garantía de B y C queda `no_indicado` con valor nulo
 - [ ] Cada campo extraído cita un texto que existe en su línea

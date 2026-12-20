@@ -29,7 +29,7 @@ Todas las tablas se particionan por solicitud: `data/lake/<capa>/solicitud=<id>/
 | Capa | Tabla | Contenido |
 |---|---|---|
 | Bronze | `documentos/` | Copia original de cada archivo, sin modificar |
-| | `documentos.parquet` | `archivo`, `sha256`, `recibido_en` |
+| | `documentos.parquet` | `archivo`, `oferta`, `formato`, `sha256`, `recibido_en` |
 | | `lineas.parquet` | `archivo`, `pagina` (nula en `.txt`), `linea`, `texto`, `sospechosa`: la base para verificar citas |
 | Silver | `campos.parquet` | Un `Campo` por fila, con origen y estado |
 | | `ofertas.parquet` | Una fila por oferta: deduplicada (R01), moneda en USD (R04) |
