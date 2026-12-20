@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from comparador import __version__
 from comparador.bronze import BronzeInmutable, FormatoNoSoportado, escribir_bronze
+from comparador.extraccion.ia import ErrorIA, ExtractorClaude, ExtractorSimulado, completar_con_ia
 from comparador.extraccion.reglas import extraer_bronze
 from comparador.modelos import Solicitud
 from comparador.silver import escribir_campos
@@ -47,8 +48,22 @@ def crear_parser() -> argparse.ArgumentParser:
         default="reglas",
         help="reglas: solo regex; simulado: IA con respuestas grabadas; ia: Claude real",
     )
+    parser.add_argument(
+        "--cache",
+        type=Path,
+        default=Path(".cache"),
+        help="caché de respuestas de la IA (por defecto: %(default)s)",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
+
+
+def _estados(por_estado: dict[str, int]) -> str:
+    return (
+        f"{por_estado.get('extraido', 0)} extraídos, "
+        f"{por_estado.get('no_indicado', 0)} no indicados, "
+        f"{por_estado.get('no_verificado', 0)} no verificados"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,21 +71,31 @@ def main(argv: list[str] | None = None) -> int:
     try:
         solicitud = Solicitud.desde_yaml(args.solicitud)
         bronze = escribir_bronze(args.entrada, args.lake, solicitud)
-        campos = escribir_campos(extraer_bronze(bronze.ruta), args.lake, solicitud)
-    except (FileNotFoundError, ValidationError, FormatoNoSoportado, BronzeInmutable) as error:
+        extraidos = extraer_bronze(bronze.ruta)
+        ia = None
+        if args.modo != "reglas":
+            extractor = ExtractorSimulado() if args.modo == "simulado" else ExtractorClaude()
+            extraidos, ia = completar_con_ia(extraidos, bronze.ruta, extractor, args.cache)
+        campos = escribir_campos(extraidos, args.lake, solicitud)
+    except (
+        FileNotFoundError,
+        ValidationError,
+        FormatoNoSoportado,
+        BronzeInmutable,
+        ErrorIA,
+    ) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 
-    estados = campos.por_estado
     print(f"solicitud: {solicitud.solicitud} (modo {args.modo})")
     print(
         f"bronze: {bronze.documentos} documentos, {bronze.lineas} líneas, "
         f"{bronze.sospechosas} sospechosas en {bronze.ruta}"
     )
-    print(
-        f"silver: {campos.total} campos ({estados.get('extraido', 0)} extraídos, "
-        f"{estados.get('no_indicado', 0)} no indicados, {estados.get('ambiguo', 0)} ambiguos)"
-    )
+    if ia:
+        print(f"ia ({args.modo}): {ia.consultados} campos consultados, {_estados(ia.por_estado)}")
+    ambiguos = campos.por_estado.get("ambiguo", 0)
+    print(f"silver: {campos.total} campos ({_estados(campos.por_estado)}, {ambiguos} ambiguos)")
     print("Siguientes etapas aún no implementadas.")
     return 0
 

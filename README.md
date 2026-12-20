@@ -81,7 +81,7 @@ Lee `data/cotizaciones/`, escribe las capas en `data/lake/` e imprime el veredic
 | Comando | Qué demuestra |
 |---|---|
 | `python -m comparador --modo simulado` | El camino de IA con respuestas grabadas: rechaza una cita inventada |
-| `python -m comparador --modo ia` | Claude real para campos faltantes (requiere `ANTHROPIC_API_KEY`) |
+| `python -m comparador --modo ia` | Claude real para campos faltantes (requiere `ANTHROPIC_API_KEY` en el entorno o en `.env`) |
 | `pytest` | Todas las pruebas: resultado esperado y simulacros de la puerta de calidad |
 
 Si la puerta de calidad falla, gold no se escribe, el detalle queda en `data/lake/calidad/` y el proceso termina con código 1.

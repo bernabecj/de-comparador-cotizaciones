@@ -7,8 +7,8 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 | 0 | Base del proyecto | Hecho |
 | 1 | Modelos y bronze | Hecho |
 | 2 | Extracción por reglas | Hecho |
-| 3 | Extracción con IA | Pendiente |
-| 4 | Silver y puerta de calidad | Pendiente |
+| 3 | Extracción con IA | Hecho |
+| 4 | Consolidación de ofertas y puerta de calidad | Pendiente |
 | 5 | Gold: comparación y recomendación | Pendiente |
 | 6 | Reportes y borradores | Pendiente |
 | 7 | Cierre y demo | Pendiente |
@@ -54,12 +54,12 @@ Se avanza un bloque a la vez. Un bloque está terminado solo cuando pasan todas 
 **Entregables:** interfaz `Extractor`, extractor simulado (lee `tests/fixtures/ia/`), extractor Claude con salida estructurada, caché por hash, verificación de citas (R03) y rechazo de líneas sospechosas.
 
 **Verificación:**
-- [ ] Simulado: B → `no_indicado`; C con cita inventada → `no_verificado`; inyección → rechazada
-- [ ] La segunda ejecución usa la caché y no llama al extractor
-- [ ] Sin clave, `--modo ia` termina con un mensaje claro, no con una traza
+- [x] Simulado: B → `no_indicado`; C con cita inventada → `no_verificado`; inyección → rechazada
+- [x] La segunda ejecución usa la caché y no llama al extractor
+- [x] Sin clave, `--modo ia` termina con un mensaje claro, no con una traza
 - [ ] Con clave (manual, opcional): `--modo ia` produce el mismo resultado final
 
-## 4. Silver y puerta de calidad
+## 4. Consolidación de ofertas y puerta de calidad
 
 **Entregables:** `campos.parquet`, R01–R04, `ofertas.parquet`, puerta silver → gold con la suite `ofertas`, resultado en `data/lake/calidad/`.
 

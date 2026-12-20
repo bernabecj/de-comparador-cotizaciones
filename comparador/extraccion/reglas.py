@@ -42,7 +42,7 @@ def parsear_numero(texto: str) -> float:
     return float(texto)
 
 
-def _regimen(linea: str) -> str | None:
+def regimen(linea: str) -> str | None:
     cop = re.search(r"\bcop\b", linea) is not None
     prp = re.search(r"\b(prp|prime)\b", linea) is not None
     if cop == prp:  # ninguno, o los dos a la vez
@@ -53,7 +53,7 @@ def _regimen(linea: str) -> str | None:
 def _potencia(linea: str) -> Hallazgo | None:
     if "potencia" not in linea or not (m := _POTENCIA.search(linea)):
         return None
-    return parsear_numero(m.group(1)), UNIDADES[m.group(2)], _regimen(linea)
+    return parsear_numero(m.group(1)), UNIDADES[m.group(2)], regimen(linea)
 
 
 def _precio(linea: str) -> Hallazgo | None:

@@ -19,12 +19,7 @@ pdfplumber = ">=0.11"
 # Puertas de calidad entre capas, en modo efímero.
 great-expectations = "^1.3"
 jinja2 = "^3.1"
-
-# Modo --modo ia. No hace falta para los modos reglas y simulado.
-[tool.poetry.group.ia]
-optional = true
-
-[tool.poetry.group.ia.dependencies]
+# Claude para --modo ia (los modos reglas y simulado no lo llaman).
 anthropic = ">=0.70"
 
 [tool.poetry.group.dev.dependencies]

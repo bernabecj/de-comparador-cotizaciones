@@ -16,7 +16,9 @@ def test_ejecucion_del_caso(tmp_path, capsys):
     assert main(["--lake", str(tmp_path)]) == 0
     salida = capsys.readouterr().out
     assert "bronze: 4 documentos" in salida
-    assert "silver: 16 campos (14 extraídos, 2 no indicados, 0 ambiguos)" in salida
+    assert (
+        "silver: 16 campos (14 extraídos, 2 no indicados, 0 no verificados, 0 ambiguos)" in salida
+    )
     assert (tmp_path / "silver" / "solicitud=caso-generador" / "campos.parquet").exists()
 
 
